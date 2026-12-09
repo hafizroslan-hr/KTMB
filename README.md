@@ -21,4 +21,6 @@ When the page runs on claude.ai it reads the live database, and editors can uplo
 
 The page uses a glass look over a rail-track background by default. Switch between **Glass** and **Classic** under **Appearance** in the admin view; the choice is saved in `timetable.json` (`"look"`), so it reaches everyone once the exported file is committed. Riders who turn on *Reduce transparency* or *Increase contrast* on their device always get solid panels.
 
+From 1 December to 6 January (Malaysia time) light snow falls across the page. It is decorative only: taps pass through it, screen readers skip it, and it stays still for riders who turn on *Reduce motion*. Outside those dates it does not load.
+
 Visitors who upload a PDF only change their own browser's copy; the published timetable changes only when a new `timetable.json` is committed. To preview locally, serve the folder over HTTP (e.g. `python3 -m http.server` inside `seremban-timetable/`), because browsers block `fetch` from `file://`. To publish, enable GitHub Pages on this repo.

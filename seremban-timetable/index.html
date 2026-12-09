@@ -304,6 +304,57 @@ table.mini thead th{font-family:var(--f-display);color:var(--muted)}
 </svg></div>
 <script>try{if((localStorage.getItem('ktmb-look-cache')||'glass')==='glass')document.documentElement.classList.add('glass');}catch(e){document.documentElement.classList.add('glass');}</script>
 
+<!-- Seasonal snowfall (1 Dec – 6 Jan, Malaysia time). Decorative only: it ignores taps and is hidden from screen readers. -->
+<style>
+:root{--snow:#ffffff;--snow-edge:rgba(60,90,159,.45)}   /* blue edge keeps white flakes visible on the pale sky */
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--snow:rgba(255,255,255,.92);--snow-edge:rgba(255,255,255,0)}}
+:root[data-theme="dark"]{--snow:rgba(255,255,255,.92);--snow-edge:rgba(255,255,255,0)}
+.snowfall{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
+</style>
+<canvas class="snowfall" id="snowfall" aria-hidden="true"></canvas>
+<script>
+(function(){
+  const cv=document.getElementById('snowfall');
+  const p=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Kuala_Lumpur',month:'numeric',day:'numeric'}).formatToParts(new Date());
+  const month=+p.find(x=>x.type==='month').value, day=+p.find(x=>x.type==='day').value;
+  if(!cv||!cv.getContext||!(month===12||(month===1&&day<=6))){if(cv)cv.remove();return;}
+  const ctx=cv.getContext('2d'),still=matchMedia('(prefers-reduced-motion: reduce)');
+  let W=0,H=0,flakes=[],raf=0,last=0,col={fill:'#fff',edge:'transparent'},colAt=0;
+  const make=top=>{const crystal=Math.random()<.16,r=crystal?5+Math.random()*6:1+Math.random()*2.6;
+    return{x:Math.random()*W,y:top?-12-Math.random()*60:Math.random()*H,r,crystal,vy:20+r*6+Math.random()*16,
+      sway:6+Math.random()*18,ph:Math.random()*6.28,ws:.4+Math.random()*.8,rot:Math.random()*6.28,vr:(Math.random()-.5)*.8,a:.55+Math.random()*.4};};
+  function readColors(){const cs=getComputedStyle(document.documentElement);col={fill:cs.getPropertyValue('--snow').trim()||'#fff',edge:cs.getPropertyValue('--snow-edge').trim()||'transparent'};}
+  function size(){const dpr=Math.min(2,window.devicePixelRatio||1);W=innerWidth;H=innerHeight;
+    cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);
+    const n=Math.round(Math.min(110,Math.max(28,W*H/9000)));while(flakes.length<n)flakes.push(make(false));flakes.length=n;}
+  function draw(f){
+    const x=f.x+Math.sin(f.ph)*f.sway;ctx.globalAlpha=f.a;
+    if(f.crystal){
+      ctx.save();ctx.translate(x,f.y);ctx.rotate(f.rot);ctx.beginPath();
+      for(let i=0;i<6;i++){ctx.moveTo(0,0);ctx.lineTo(0,-f.r);ctx.moveTo(0,-f.r*.55);ctx.lineTo(f.r*.3,-f.r*.8);ctx.moveTo(0,-f.r*.55);ctx.lineTo(-f.r*.3,-f.r*.8);ctx.rotate(Math.PI/3);}
+      ctx.lineCap='round';ctx.strokeStyle=col.edge;ctx.lineWidth=3;ctx.stroke();ctx.strokeStyle=col.fill;ctx.lineWidth=1.3;ctx.stroke();ctx.restore();
+    }else{
+      ctx.beginPath();ctx.arc(x,f.y,f.r+.8,0,6.283);ctx.fillStyle=col.edge;ctx.fill();
+      ctx.beginPath();ctx.arc(x,f.y,f.r,0,6.283);ctx.fillStyle=col.fill;ctx.fill();
+    }
+  }
+  function paint(){ctx.clearRect(0,0,W,H);flakes.forEach(draw);ctx.globalAlpha=1;}
+  function frame(t){
+    const dt=Math.min(.05,(t-(last||t))/1000);last=t;
+    if(t-colAt>1000){readColors();colAt=t;}   // follows light/dark changes
+    for(const f of flakes){f.y+=f.vy*dt;f.ph+=f.ws*dt;f.rot+=f.vr*dt;if(f.y>H+14)Object.assign(f,make(true));}
+    paint();raf=requestAnimationFrame(frame);
+  }
+  function start(){cancelAnimationFrame(raf);raf=0;last=0;readColors();
+    if(still.matches||document.hidden){paint();return;}   // reduced motion: flakes rest in place
+    raf=requestAnimationFrame(frame);}
+  addEventListener('resize',()=>{size();if(!raf)paint();});
+  document.addEventListener('visibilitychange',start);   // stops drawing while the tab is hidden
+  if(still.addEventListener)still.addEventListener('change',start);
+  size();start();
+})();
+</script>
+
 <div id="app"></div>
 
 <script>
