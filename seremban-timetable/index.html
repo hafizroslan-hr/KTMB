@@ -286,6 +286,9 @@ table.mini thead th{font-family:var(--f-display);color:var(--muted)}
 
 /* admin: appearance choice */
 .look-seg{display:flex;gap:6px;flex-wrap:wrap}
+h3.sub{font-size:14px;margin:6px 0 0}
+.pager{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:4px}
+.pager .pinfo{font-size:13px;color:var(--muted);order:-1;flex-basis:100%;text-align:center}
 .look-seg .btn[aria-pressed="true"],:root.glass .look-seg .btn[aria-pressed="true"]{background:var(--board);color:var(--board-ink);border-color:var(--board)}
 </style>
 <div class="rail-bg" aria-hidden="true"><svg viewBox="0 0 800 900" preserveAspectRatio="xMidYMid slice">
@@ -317,7 +320,9 @@ table.mini thead th{font-family:var(--f-display);color:var(--muted)}
   const cv=document.getElementById('snowfall');
   const p=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Kuala_Lumpur',month:'numeric',day:'numeric'}).formatToParts(new Date());
   const month=+p.find(x=>x.type==='month').value, day=+p.find(x=>x.type==='day').value;
+  window.ktmbSnow=()=>{};   // replaced below while it is the season
   if(!cv||!cv.getContext||!(month===12||(month===1&&day<=6))){if(cv)cv.remove();return;}
+  let on=true;try{on=localStorage.getItem('ktmb-snow-cache')!=='off';}catch(e){}
   const ctx=cv.getContext('2d'),still=matchMedia('(prefers-reduced-motion: reduce)');
   let W=0,H=0,flakes=[],raf=0,last=0,col={fill:'#fff',edge:'transparent'},colAt=0;
   const make=top=>{const crystal=Math.random()<.16,r=crystal?5+Math.random()*6:1+Math.random()*2.6;
@@ -345,12 +350,15 @@ table.mini thead th{font-family:var(--f-display);color:var(--muted)}
     for(const f of flakes){f.y+=f.vy*dt;f.ph+=f.ws*dt;f.rot+=f.vr*dt;if(f.y>H+14)Object.assign(f,make(true));}
     paint();raf=requestAnimationFrame(frame);
   }
-  function start(){cancelAnimationFrame(raf);raf=0;last=0;readColors();
+  function start(){cancelAnimationFrame(raf);raf=0;last=0;
+    cv.hidden=!on;if(!on){ctx.clearRect(0,0,W,H);return;}   // turned off in admin → Appearance
+    readColors();
     if(still.matches||document.hidden){paint();return;}   // reduced motion: flakes rest in place
     raf=requestAnimationFrame(frame);}
-  addEventListener('resize',()=>{size();if(!raf)paint();});
+  addEventListener('resize',()=>{size();if(!raf&&on)paint();});
   document.addEventListener('visibilitychange',start);   // stops drawing while the tab is hidden
   if(still.addEventListener)still.addEventListener('change',start);
+  window.ktmbSnow=v=>{if(v===on)return;on=v;start();};
   size();start();
 })();
 </script>
@@ -440,7 +448,7 @@ const SVC={weekday:'Weekdays',weekend:'Weekends & holidays'};
 
 const S={db:null,user:null,assets:null,canEdit:false,revs:[],revMap:{},live:{},loaded:false,slow:false,dbMissing:false,
   rider:{svc:null,openNo:null,folds:{},foldKey:''},names:{},
-  admin:{parsed:null,file:null,busy:false,msg:null,confirmDel:null,cmpOld:null,cmpNew:null,cmpStation:''}};
+  admin:{parsed:null,file:null,busy:false,msg:null,confirmDel:null,cmpOld:null,cmpNew:null,cmpStation:'',cmpPage:1}};
 let saved={};try{saved=JSON.parse(localStorage.getItem('komuter-pair')||'{}');}catch(e){}
 const dayKL=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kuala_Lumpur'}).format(new Date());
 const busyUI=()=>['SELECT','INPUT'].includes(document.activeElement?.tagName);
@@ -746,6 +754,7 @@ function diffRevs(a,b,station){
   out.stAdded=b.stations.filter(s=>!sa.has(s));out.stRemoved=a.stations.filter(s=>!sb.has(s));
   return out;
 }
+const CMP_PER_PAGE=8;
 function renderCompare(){
   const A=S.admin,revs=[...S.revs].sort((x,y)=>y.n-x.n);
   if(revs.length<2) return '<p class="muted">Upload a second timetable to compare revisions.</p>';
@@ -764,16 +773,24 @@ function renderCompare(){
   if(d.stRemoved.length) h+='<div class="msg err">Stations dropped: '+d.stRemoved.map(s=>esc(nice(s))).join(', ')+'</div>';
   if(!d.changed.length&&!d.added.length&&!d.removed.length){h+='<p class="muted">No train times differ'+(A.cmpStation?' at '+esc(nice(A.cmpStation)):'')+'.</p>';return h;}
   const dirs=[...new Set([...d.changed.map(x=>x.dir),...d.added.map(x=>x.dir),...d.removed.map(x=>x.dir)])];
+  const items=[];   // one card per train, grouped by direction, then split into pages
   dirs.forEach(dir=>{
-    h+='<div class="dir">'+esc(dir.split(' → ').map(nice).join(' → '))+'</div>';
-    d.added.filter(x=>x.dir===dir).forEach(t=>{h+='<div class="chg"><h3>Train '+esc(t.no)+'<span class="chip add">New</span></h3><ul><li><span>'+esc(nice(t.first))+'</span><span class="new">'+t.st[t.first]+'</span></li><li><span>'+esc(nice(t.last))+'</span><span class="new">'+t.st[t.last]+'</span></li></ul></div>';});
-    d.removed.filter(x=>x.dir===dir).forEach(t=>{h+='<div class="chg"><h3>Train '+esc(t.no)+'<span class="chip del">Removed</span></h3><ul><li><span>'+esc(nice(t.first))+'</span><span class="old">'+t.st[t.first]+'</span></li><li><span>'+esc(nice(t.last))+'</span><span class="old">'+t.st[t.last]+'</span></li></ul></div>';});
+    d.added.filter(x=>x.dir===dir).forEach(t=>{items.push({dir,h:'<div class="chg"><h3>Train '+esc(t.no)+'<span class="chip add">New</span></h3><ul><li><span>'+esc(nice(t.first))+'</span><span class="new">'+t.st[t.first]+'</span></li><li><span>'+esc(nice(t.last))+'</span><span class="new">'+t.st[t.last]+'</span></li></ul></div>'});});
+    d.removed.filter(x=>x.dir===dir).forEach(t=>{items.push({dir,h:'<div class="chg"><h3>Train '+esc(t.no)+'<span class="chip del">Removed</span></h3><ul><li><span>'+esc(nice(t.first))+'</span><span class="old">'+t.st[t.first]+'</span></li><li><span>'+esc(nice(t.last))+'</span><span class="old">'+t.st[t.last]+'</span></li></ul></div>'});});
     d.changed.filter(x=>x.dir===dir).forEach(t=>{
-      h+='<div class="chg"><h3>Train '+esc(t.no)+'<span class="chip mod">'+t.ch.length+' stop'+(t.ch.length>1?'s':'')+'</span></h3><ul>'+t.ch.map(c=>{
+      items.push({dir,h:'<div class="chg"><h3>Train '+esc(t.no)+'<span class="chip mod">'+t.ch.length+' stop'+(t.ch.length>1?'s':'')+'</span></h3><ul>'+t.ch.map(c=>{
         const dl=c.o&&c.n?toMin(c.n)-toMin(c.o):null;
-        return '<li><span>'+esc(nice(c.s))+'</span><span>'+(c.o?'<span class="old">'+c.o+'</span> ':'<span class="delta">new stop</span> ')+(c.n?'→ <span class="new">'+c.n+'</span>':'→ <span class="delta">no longer stops</span>')+(dl!==null?' <span class="delta">('+(dl>0?'+':'')+dl+' min)</span>':'')+'</span></li>';}).join('')+'</ul></div>';
+        return '<li><span>'+esc(nice(c.s))+'</span><span>'+(c.o?'<span class="old">'+c.o+'</span> ':'<span class="delta">new stop</span> ')+(c.n?'→ <span class="new">'+c.n+'</span>':'→ <span class="delta">no longer stops</span>')+(dl!==null?' <span class="delta">('+(dl>0?'+':'')+dl+' min)</span>':'')+'</span></li>';}).join('')+'</ul></div>'});
     });
   });
+  const pages=Math.ceil(items.length/CMP_PER_PAGE);A.cmpPage=Math.min(Math.max(1,A.cmpPage||1),pages);
+  const first=(A.cmpPage-1)*CMP_PER_PAGE,shown=items.slice(first,first+CMP_PER_PAGE);
+  const pager=pages<2?'':'<nav class="pager" aria-label="Compare pages"><button class="btn sm" type="button" data-cmp-page="'+(A.cmpPage-1)+'"'+(A.cmpPage===1?' disabled':'')+'>← Previous</button>'+
+    '<span class="pinfo">Page '+A.cmpPage+' of '+pages+' · trains '+(first+1)+'–'+(first+shown.length)+' of '+items.length+'</span>'+
+    '<button class="btn sm" type="button" data-cmp-page="'+(A.cmpPage+1)+'"'+(A.cmpPage===pages?' disabled':'')+'>Next →</button></nav>';
+  h+=pager;
+  shown.forEach((it,i)=>{if(i===0||shown[i-1].dir!==it.dir)h+='<div class="dir">'+esc(it.dir.split(' → ').map(nice).join(' → '))+(i===0&&first>0&&items[first-1].dir===it.dir?' (continued)':'')+'</div>';h+=it.h;});
+  h+=pager;
   return h;
 }
 function renderAdmin(){
@@ -819,7 +836,9 @@ function renderAdmin(){
     (A.msg?'<div class="msg '+(A.msg.kind==='err'?'err':A.msg.kind==='ok'?'ok':'warnlist')+'" role="status">'+esc(A.msg.text)+'</div>':'')+
     (S.localMode?(()=>{const g=currentLook()==='glass';return '<section class="card"><h2>Appearance</h2>'+
       '<div class="look-seg" role="group" aria-label="Page look"><button class="btn sm" type="button" id="look-glass" aria-pressed="'+g+'">Glass</button><button class="btn sm" type="button" id="look-classic" aria-pressed="'+!g+'">Classic</button></div>'+
-      '<p class="muted" style="margin:0">Sets the look for everyone who opens the timetable. Riders who turn on Reduce transparency or Increase contrast on their phone always get solid panels.</p></section>';})():'')+
+      '<p class="muted" style="margin:0">Sets the look for everyone who opens the timetable. Riders who turn on Reduce transparency or Increase contrast on their phone always get solid panels.</p>'+
+      (()=>{const sn=currentSnow()!=='off';return '<h3 class="sub">Falling snow</h3><div class="look-seg" role="group" aria-label="Falling snow"><button class="btn sm" type="button" id="snow-on" aria-pressed="'+sn+'">On</button><button class="btn sm" type="button" id="snow-off" aria-pressed="'+!sn+'">Off</button></div>'+
+      '<p class="muted" style="margin:0">Snow only falls from 1 December to 6 January. When it is on, it shows automatically each season.</p>';})()+'</section>';})():'')+
     '<section class="card"><h2>Upload a new schedule</h2>'+up+'</section>'+
     '<section class="card"><h2>Revision log</h2><div class="log">'+log+'</div></section>'+
     '<section class="card" id="cmp"><h2>Compare schedules</h2>'+renderCompare()+'</section></div>';
@@ -833,6 +852,8 @@ function renderAdmin(){
   if($('l-export')) $('l-export').onclick=exportLocal;
   if($('look-glass')) $('look-glass').onclick=()=>setLook('glass');
   if($('look-classic')) $('look-classic').onclick=()=>setLook('classic');
+  if($('snow-on')) $('snow-on').onclick=()=>setSnow('on');
+  if($('snow-off')) $('snow-off').onclick=()=>setSnow('off');
   if($('l-reset')) $('l-reset').onclick=()=>{A.confirmReset=true;renderAdmin();};
   if($('l-reset-yes')) $('l-reset-yes').onclick=resetLocal;
   if($('l-reset-no')) $('l-reset-no').onclick=()=>{A.confirmReset=false;renderAdmin();};
@@ -840,8 +861,9 @@ function renderAdmin(){
   app.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{A.confirmDel=b.dataset.del;renderAdmin();});
   app.querySelectorAll('[data-del-yes]').forEach(b=>b.onclick=()=>delRev(b.dataset.delYes));
   app.querySelectorAll('[data-del-no]').forEach(b=>b.onclick=()=>{A.confirmDel=null;renderAdmin();});
-  app.querySelectorAll('[data-cmp]').forEach(b=>b.onclick=()=>{const r=S.revMap[b.dataset.cmp];A.cmpNew=r._id;const older=revs.find(x=>x.n<r.n&&x.service===r.service)||revs.find(x=>x._id!==r._id);A.cmpOld=older?older._id:null;renderAdmin();$('cmp').scrollIntoView({behavior:'smooth'});});
-  if($('c-old')){$('c-old').onchange=e=>{A.cmpOld=e.target.value;renderAdmin();};$('c-new').onchange=e=>{A.cmpNew=e.target.value;renderAdmin();};$('c-st').onchange=e=>{A.cmpStation=e.target.value;renderAdmin();};}
+  app.querySelectorAll('[data-cmp]').forEach(b=>b.onclick=()=>{const r=S.revMap[b.dataset.cmp];A.cmpNew=r._id;const older=revs.find(x=>x.n<r.n&&x.service===r.service)||revs.find(x=>x._id!==r._id);A.cmpOld=older?older._id:null;A.cmpPage=1;renderAdmin();$('cmp').scrollIntoView({behavior:'smooth'});});
+  if($('c-old')){$('c-old').onchange=e=>{A.cmpOld=e.target.value;A.cmpPage=1;renderAdmin();};$('c-new').onchange=e=>{A.cmpNew=e.target.value;A.cmpPage=1;renderAdmin();};$('c-st').onchange=e=>{A.cmpStation=e.target.value;A.cmpPage=1;renderAdmin();};}
+  app.querySelectorAll('[data-cmp-page]').forEach(b=>b.onclick=()=>{A.cmpPage=+b.dataset.cmpPage;renderAdmin();$('cmp').scrollIntoView({block:'start'});});
 }
 async function resolveNames(){
   if(!S.user||!S.user.profiles)return;
@@ -864,7 +886,7 @@ function localDb(){
 }
 function exportLocal(){
   const now=new Date().toISOString();
-  const out={exportedAt:now,look:currentLook(),live:Object.fromEntries(Object.entries(LOCAL.live).filter(([k])=>k!=='updatedAt')),
+  const out={exportedAt:now,look:currentLook(),snow:currentSnow(),live:Object.fromEntries(Object.entries(LOCAL.live).filter(([k])=>k!=='updatedAt')),
     revisions:Object.entries(LOCAL.revisions).map(([id,d])=>({_id:id,...d})).sort((a,b)=>a.n-b.n)};
   const blob=new Blob([JSON.stringify(out,null,1)+'\n'],{type:'application/json'});
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='timetable.json';document.body.appendChild(a);a.click();
@@ -882,7 +904,13 @@ function resetLocal(){
 
 /* ---------------- Look (glass / classic) ---------------- */
 const currentLook=()=>(LOCAL&&LOCAL.look)||(S.snapshot&&S.snapshot.look)||'glass';
-function applyLook(v){document.documentElement.classList.toggle('glass',v==='glass');try{localStorage.setItem('ktmb-look-cache',v);}catch(e){}}
+function applyLook(v){document.documentElement.classList.toggle('glass',v==='glass');try{localStorage.setItem('ktmb-look-cache',v);}catch(e){}applySnow(currentSnow());}
+const currentSnow=()=>(LOCAL&&LOCAL.snow)||(S.snapshot&&S.snapshot.snow)||'on';
+function applySnow(v){try{localStorage.setItem('ktmb-snow-cache',v);}catch(e){}if(window.ktmbSnow)window.ktmbSnow(v!=='off');}
+function setSnow(v){
+  if(!LOCAL)return;LOCAL.snow=v;localSave();applySnow(v);
+  S.admin.msg={kind:'ok',text:'Snow is '+(v==='off'?'off':'on')+' in this browser. Export timetable.json and commit it to change it for everyone.'};renderAdmin();
+}
 function setLook(v){
   if(!LOCAL)return;LOCAL.look=v;localSave();applyLook(v);
   S.admin.msg={kind:'ok',text:(v==='glass'?'Glass':'Classic')+' look is on in this browser. Export timetable.json and commit it to show it to everyone.'};renderAdmin();
