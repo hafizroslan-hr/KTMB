@@ -32,7 +32,7 @@ export default function Hero({
   return (
     <section
       aria-labelledby="hero-title"
-      className={`relative left-1/2 right-1/2 -mx-[50vw] isolate flex w-screen items-end overflow-hidden bg-[#13303d] transition-[min-height] duration-500 ease-out motion-reduce:transition-none ${tracking ? 'min-h-[48svh] md:min-h-[56vh]' : 'min-h-[85svh] md:min-h-[85vh]'}`}
+      className={`relative left-1/2 right-1/2 -mx-[50vw] isolate flex w-screen items-end overflow-hidden bg-[#13303d] transition-[min-height] duration-500 ease-out motion-reduce:transition-none ${tracking ? 'min-h-[136px] md:min-h-[160px]' : 'min-h-[85svh] md:min-h-[85vh]'}`}
     >
       <img
         src={`${PHOTO.base}-1600.jpg`}
@@ -46,24 +46,24 @@ export default function Hero({
       {/* frosted glass that fades the photo into the page; styled in index.html so it follows the page look */}
       <div aria-hidden="true" className="hero-frost absolute inset-x-0 bottom-0 -z-10 h-[calc(var(--hero-overlap,96px)+48px)]" />
 
-      <div className="mx-auto w-full max-w-7xl px-4 pb-[calc(var(--hero-overlap,96px)+32px)] pt-24 sm:px-6 md:pb-[calc(var(--hero-overlap,96px)+48px)] lg:px-8">
+      <div className={`mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 ${tracking ? 'pb-[calc(var(--hero-overlap,32px)+24px)] pt-16' : 'pb-[calc(var(--hero-overlap,96px)+32px)] pt-24 md:pb-[calc(var(--hero-overlap,96px)+48px)]'}`}>
         <div className="max-w-2xl text-white [text-shadow:0_1px_2px_rgb(0_0_0/0.45)]">
           <p className="text-xs/4 font-semibold uppercase tracking-[0.12em] text-white/80 [font-family:var(--f-display)]">{eyebrow}</p>
           <h1
             id="hero-title"
-            className="mt-4 text-[32px]/[40px] font-bold text-white [font-family:var(--f-display)] [text-wrap:balance] md:text-[48px]/[56px] lg:text-[64px]/[72px]"
+            className={`${tracking ? 'sr-only' : ''} mt-4 text-[32px]/[40px] font-bold text-white [font-family:var(--f-display)] [text-wrap:balance] md:text-[48px]/[56px] lg:text-[64px]/[72px]`}
           >
             {title}
           </h1>
-          <p className={`mt-4 max-w-xl text-base/6 text-white/85 md:text-lg/7 ${tracking ? 'hidden sm:block' : ''}`}>{subtitle}</p>
-          <button
+          <p className={`mt-4 max-w-xl text-base/6 text-white/85 md:text-lg/7 ${tracking ? 'hidden' : ''}`}>{subtitle}</p>
+          {!tracking && <button
             type="button"
             onClick={goToTimetable}
             className={`${tracking ? 'mt-6' : 'mt-8'} inline-flex min-h-12 [font-family:var(--f-body)] items-center gap-2 rounded-lg border-0 bg-[#e8a317] px-6 text-base/6 font-semibold text-[#2b1d00] shadow-lg shadow-black/30 transition-colors hover:bg-[#f0b43a] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white cursor-pointer`}
           >
             {cta}
             <svg aria-hidden="true" viewBox="0 0 20 20" className="h-5 w-5" fill="currentColor"><path d="M10 3a1 1 0 0 1 1 1v9.59l3.3-3.3a1 1 0 1 1 1.4 1.42l-5 5a1 1 0 0 1-1.4 0l-5-5a1 1 0 1 1 1.4-1.42l3.3 3.3V4a1 1 0 0 1 1-1z"/></svg>
-          </button>
+          </button>}
         </div>
       </div>
 

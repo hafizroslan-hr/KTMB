@@ -13,6 +13,7 @@ function HeroSlot() {
     addEventListener('hashchange', onHash);
     const mo = new MutationObserver(() => setTracking(root.classList.contains('has-trip')));
     mo.observe(root, { attributes: true, attributeFilter: ['class'] });
+    setTracking(root.classList.contains('has-trip'));   // a trip may have started before this effect ran
     return () => { removeEventListener('hashchange', onHash); mo.disconnect(); };
   }, []);
   return hash === '#admin' ? null : <Hero tracking={tracking} />;

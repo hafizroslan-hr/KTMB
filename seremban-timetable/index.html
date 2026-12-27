@@ -176,22 +176,24 @@ span.live i{width:8px;height:8px;border-radius:50%;background:var(--good);displa
 .tk-train{font:var(--t-sm) var(--f-body);color:var(--muted);font-variant-numeric:tabular-nums}
 .tk-status{display:flex;flex-direction:column;gap:var(--s4)}
 .tk-status .lbl{opacity:1;color:var(--good);font-weight:600}
-.tk-now{font:700 var(--t-2xl) var(--f-display);text-wrap:balance}
+.tk-now{font:700 var(--t-xl) var(--f-display);text-wrap:balance}
+@media (min-width:600px){.tk-now{font:700 var(--t-2xl) var(--f-display)}}
 .tk-count{font:700 var(--t-lg) var(--f-display);color:var(--good);font-variant-numeric:tabular-nums;margin-top:calc(-1 * var(--s8))}
 .tk-count small{display:block;font:500 var(--t-sm) var(--f-body);color:var(--muted)}
-.leg{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:var(--s16);align-items:center}
-.leg .end{display:flex;flex-direction:column;min-width:0}
-.leg .end.r{text-align:right}
-.leg .end span:first-child{font:500 var(--t-xs) var(--f-display);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
-.leg .end strong{font:700 var(--t-md) var(--f-display);overflow-wrap:anywhere}
-.leg .end em{font:normal var(--t-sm) var(--f-body);color:var(--muted);font-variant-numeric:tabular-nums}
-.track{position:relative;height:8px;width:clamp(64px,22vw,160px);background:color-mix(in srgb,var(--good) 25%,var(--surface));border-radius:4px}
+.leg{display:flex;flex-direction:column;gap:var(--s8)}
+.leg .ends{display:flex;justify-content:space-between;gap:var(--s16);font:var(--t-sm) var(--f-body);color:var(--muted);font-variant-numeric:tabular-nums}
+.leg .ends>span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.leg .ends>span:last-child{text-align:right}
+.leg .ends b{font:700 var(--t-sm) var(--f-display);color:var(--ink)}
+.nw{white-space:nowrap}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.track{position:relative;height:8px;width:100%;margin-block:var(--s4);background:color-mix(in srgb,var(--good) 25%,var(--surface));border-radius:4px}
 .track b{position:absolute;left:0;top:0;bottom:0;background:var(--good);border-radius:4px}
 .track .train{position:absolute;top:50%;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;background:var(--surface);border:3px solid var(--good);box-sizing:border-box}
 .trip{display:flex;flex-direction:column;gap:var(--s8)}
 .trip .tbar{height:4px;background:color-mix(in srgb,var(--good) 20%,var(--surface));border-radius:2px;overflow:hidden}
 .trip .tbar b{display:block;height:100%;background:var(--good)}
-.trip .facts{display:flex;justify-content:space-between;gap:var(--s8);flex-wrap:wrap;font:var(--t-xs) var(--f-body);color:var(--muted);font-variant-numeric:tabular-nums}
+.trip .facts{display:flex;justify-content:space-between;gap:var(--s8);font:var(--t-xs) var(--f-body);color:var(--muted);font-variant-numeric:tabular-nums}
 .tk-alt{display:flex;gap:var(--s8);flex-wrap:wrap;align-items:center;font:var(--t-sm) var(--f-body);color:var(--muted)}
 .item.onboard .row{background:var(--good-bg);box-shadow:inset 4px 0 0 var(--good)}
 .item.onboard .t,.item.onboard .dur{color:var(--good)}
@@ -317,14 +319,17 @@ h3.sub{font:600 var(--t-sm) var(--f-body);margin:var(--s8) 0 0}
 /* Hero hand-off. Layout: the hero's photo frosts and fades into the page, and the first panel (tracker or
    station picker) rises over the hero's bottom edge, so it is on screen on first load. While a trip is being
    tracked the hero shrinks to about half the screen. */
-:root{--hero-overlap:96px;--page-bg:var(--bg);--hero-h:85svh;--hero-h-trip:48svh}
-@media (min-width:768px){:root{--hero-overlap:128px;--hero-h:85vh;--hero-h-trip:56vh}}
+:root{--hero-overlap:96px;--page-bg:var(--bg);--hero-h:85svh;--hero-h-trip:136px}
+@media (min-width:768px){:root{--hero-overlap:128px;--hero-h:85vh;--hero-h-trip:160px}}
+:root.has-trip{--hero-overlap:32px}   /* on board: the hero is a slim strip and the tracker fills the screen */
+@media (min-width:768px){:root.has-trip{--hero-overlap:40px}}
 :root.glass{--page-bg:var(--sky)}
 :root.with-hero #hero{min-height:var(--hero-h)}               /* holds the space until the hero script runs */
 :root.with-hero.has-trip #hero{min-height:var(--hero-h-trip)}
 :root.with-hero #app>.wrap{margin-top:calc(-1 * var(--hero-overlap));position:relative;z-index:1}
 /* the hero fades out at the bottom, so whatever lies behind the page (glows, ambient light, rails) shows through with no seam */
 #hero section{-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - var(--hero-overlap) - 64px),transparent);mask-image:linear-gradient(to bottom,#000 calc(100% - var(--hero-overlap) - 64px),transparent)}
+:root.has-trip #hero section{-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - var(--hero-overlap) - 16px),transparent);mask-image:linear-gradient(to bottom,#000 calc(100% - var(--hero-overlap) - 16px),transparent)}
 :root.glass .hero-frost{-webkit-backdrop-filter:blur(24px) saturate(140%);backdrop-filter:blur(24px) saturate(140%);
   -webkit-mask-image:linear-gradient(to bottom,transparent,#000 45%);mask-image:linear-gradient(to bottom,transparent,#000 45%)}
 
@@ -554,7 +559,7 @@ function onboardTrip(nowSec){
   if(R.manual){
     const t=manualTrip(nowSec);
     if(t&&t.no){R.candidates=[];return t;}
-    if(t&&t.ended)R.manualMsg={kind:'ok',text:'Train '+R.manual.no+' finished its run at '+nice(t.last[0])+' ('+t.last[1]+').'};
+    if(t&&t.ended)R.manualMsg={kind:'ok',text:'Train '+R.manual.no+' finished its run at '+nice(t.last[0])+' ('+t.last[1]+').',until:Date.now()+30000};
     R.manual=null;saveManual();
   }
   if(!R.todayRuns||!R.list)return null;
@@ -587,21 +592,25 @@ function trackerHtml(x,nowSec){
   const alt=(S.rider.candidates||[]).filter(c=>c.no!==x.no);
   return '<div class="tk-top"><span class="live"><i></i>Live · on board'+(x.manual?' · set by you':'')+'</span><span class="tk-train"><b class="tno">Train '+esc(x.no)+'</b> to '+esc(nice(end))+'</span></div>'+
     '<div class="tk-status"><span class="lbl">'+lbl+'</span><div class="tk-now">'+now+'</div></div>'+
-    '<div class="tk-count">'+(nextIsDest?'Your stop, ':'Next stop ')+esc(nice(next.name))+' in '+mmss(toNext)+'<small>Due '+next.t+'</small></div>'+
-    '<div class="leg"><div class="end"><span>Previous</span><strong>'+esc(nice(prev.name))+'</strong><em>'+prev.t+'</em></div>'+
-      '<div class="track" role="progressbar" aria-label="Progress to next station" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+Math.round(frac*100)+'"><b style="width:'+(frac*100).toFixed(1)+'%"></b><span class="train" style="left:'+(frac*100).toFixed(1)+'%"></span></div>'+
-      '<div class="end r"><span>Next</span><strong>'+esc(nice(next.name))+'</strong><em>'+next.t+'</em></div></div>'+
-    '<div class="trip"><div class="tbar"><b style="width:'+(tripFrac*100).toFixed(1)+'%"></b></div><div class="facts"><span>'+esc(nice(seg[0].name))+' '+seg[0].t+'</span><span>'+stopsLeft+' stop'+(stopsLeft===1?'':'s')+' to '+esc(nice(dest.name))+' · '+mmss(dest.sec-nowSec)+' left</span><span>'+esc(nice(dest.name))+' '+dest.t+'</span></div></div>'+
-    '<div class="tk-alt">'+(alt.length?'On a different train? '+alt.map(c=>'<button class="btn sm" type="button" data-pick="'+esc(c.no)+'">Train '+esc(c.no)+' ('+c.dep+')</button>').join(''):'')+'<button class="btn sm" type="button" data-hide-tracker>Not on board</button></div>';
+    '<div class="tk-count">'+(nextIsDest?'Your stop':'Next stop '+esc(nice(next.name)))+' in <span class="nw">'+mmss(toNext)+'</span><small>Due '+next.t+'</small></div>'+
+    '<div class="leg"><div class="track" role="progressbar" aria-label="Progress to next station" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+Math.round(frac*100)+'"><b style="width:'+(frac*100).toFixed(1)+'%"></b><span class="train" style="left:'+(frac*100).toFixed(1)+'%"></span></div>'+
+      '<div class="ends"><span><span class="vh">Previous: </span><b>'+esc(nice(prev.name))+'</b> '+prev.t+'</span><span><span class="vh">Next: </span><b>'+esc(nice(next.name))+'</b> '+next.t+'</span></div></div>'+
+    '<div class="trip"><div class="tbar"><b style="width:'+(tripFrac*100).toFixed(1)+'%"></b></div><div class="facts"><span>'+stopsLeft+' stop'+(stopsLeft===1?'':'s')+' to go · '+mmss(dest.sec-nowSec)+' left</span><span>'+(nextIsDest?'Arrive '+dest.t:esc(nice(dest.name))+' '+dest.t)+'</span></div></div>'+
+    '<div class="tk-alt">'+alt.map(c=>'<button class="btn sm" type="button" data-pick="'+esc(c.no)+'">On train '+esc(c.no)+'? ('+c.dep+')</button>').join('')+'<button class="btn sm" type="button" data-hide-tracker>Not on board</button>'+
+      (S.rider.manualOpen?'':'<button class="btn sm" type="button" id="m-open">Wrong train?</button>')+'</div>';
 }
 function wireTracker(){
   const el=$('tracker');if(!el)return;
   el.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{S.rider.pickNo=b.dataset.pick;S.rider.dismissed=null;renderRider();});
+  wireManual();
   const h=el.querySelector('[data-hide-tracker]');if(h)h.onclick=()=>{const R=S.rider;if(R.trip&&R.trip.manual){R.manual=null;saveManual();}else R.dismissed=tripKey(R.trip);renderRider();};
 }
 /* manual train entry */
 function manualBox(inTracker){
-  const R=S.rider,msg=R.manualMsg?'<div class="msg '+(R.manualMsg.kind==='err'?'err':'ok')+'" role="status">'+esc(R.manualMsg.text)+'</div>':'';
+  const R=S.rider;
+  if(R.manualMsg&&R.manualMsg.until&&Date.now()>R.manualMsg.until)R.manualMsg=null;
+  const msg=R.manualMsg?'<div class="msg '+(R.manualMsg.kind==='err'?'err':'ok')+'" role="status">'+esc(R.manualMsg.text)+'</div>':'';
+  if(inTracker&&!R.manualOpen) return msg?'<div class="mbox">'+msg+'</div>':'';   // its button sits in the tracker's action row
   if(!R.manualOpen) return '<div class="mbox">'+msg+'<div class="mrow"><button class="btn sm" type="button" id="m-open">'+(inTracker?'Wrong train? Enter train number':'On a train? Enter its number to track it')+'</button>'+
     '</div></div>';
   return '<form class="mbox" id="m-form" autocomplete="off"><label for="m-no">Train number you\'re on</label>'+
@@ -643,6 +652,7 @@ function tick(){
   if(view()!=='rider'||(!S.rider.list&&!S.rider.manual))return;
   const {sec}=nowKL();const t=onboardTrip(sec);
   if(tripKey(t)!==tripKey(S.rider.trip)){if(!busyUI())renderRider();return;}
+  const mm=S.rider.manualMsg;if(mm&&mm.until&&Date.now()>mm.until&&!busyUI()){const y=scrollY;renderRider();scrollTo(0,y);return;}   // a timed message has run out
   if(t){const el=$('tk-body');if(el){el.innerHTML=trackerHtml(t,sec);wireTracker();}}
 }
 
