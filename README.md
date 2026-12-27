@@ -21,6 +21,8 @@ When the page runs on claude.ai it reads the live database, and editors can uplo
 
 The rider view opens with a full-bleed photo hero (React + Tailwind CSS), hidden on the admin page. Its source is in `seremban-timetable/hero/src/`; the built `hero.js` and `hero.css` are committed so GitHub Pages needs no build step. After editing the source, rebuild with `npm install && npm run build` inside `seremban-timetable/hero/`. Tailwind's reset is turned off, so it doesn't change the rest of the page.
 
+While the live tracker is showing, the hero shrinks to about half the screen and its button reads *Track my train*. The first panel always rises over the bottom of the hero, so the tracker or the station picker is visible on first load. The photo fades out at the bottom into the page, and in the glass look a soft ambient light (warm amber and Seremban blue) sits behind the panels. It is turned off for *Reduce transparency* and *Increase contrast*.
+
 Photo: [KTM Komuter Class 92 @ Bangsar](https://commons.wikimedia.org/wiki/File:KTM_Komuter_Class_92_@_Bangsar_20230710_(53332466205).jpg) by Takeshi Aida, [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/), resized. The credit also shows on the hero itself.
 
 ### Appearance

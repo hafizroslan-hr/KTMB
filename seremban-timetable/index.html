@@ -313,6 +313,43 @@ h3.sub{font:600 var(--t-sm) var(--f-body);margin:var(--s8) 0 0}
 .pager .pinfo{font:var(--t-sm) var(--f-body);color:var(--muted);order:-1;flex-basis:100%;text-align:center}
 .look-seg .btn[aria-pressed="true"],:root.glass .look-seg .btn[aria-pressed="true"]{background:var(--board);color:var(--board-ink);border-color:var(--board)}
 </style>
+<style id="hero-blend">
+/* Hero hand-off. Layout: the hero's photo frosts and fades into the page, and the first panel (tracker or
+   station picker) rises over the hero's bottom edge, so it is on screen on first load. While a trip is being
+   tracked the hero shrinks to about half the screen. */
+:root{--hero-overlap:96px;--page-bg:var(--bg);--hero-h:85svh;--hero-h-trip:48svh}
+@media (min-width:768px){:root{--hero-overlap:128px;--hero-h:85vh;--hero-h-trip:56vh}}
+:root.glass{--page-bg:var(--sky)}
+:root.with-hero #hero{min-height:var(--hero-h)}               /* holds the space until the hero script runs */
+:root.with-hero.has-trip #hero{min-height:var(--hero-h-trip)}
+:root.with-hero #app>.wrap{margin-top:calc(-1 * var(--hero-overlap));position:relative;z-index:1}
+/* the hero fades out at the bottom, so whatever lies behind the page (glows, ambient light, rails) shows through with no seam */
+#hero section{-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - var(--hero-overlap) - 64px),transparent);mask-image:linear-gradient(to bottom,#000 calc(100% - var(--hero-overlap) - 64px),transparent)}
+:root.glass .hero-frost{-webkit-backdrop-filter:blur(24px) saturate(140%);backdrop-filter:blur(24px) saturate(140%);
+  -webkit-mask-image:linear-gradient(to bottom,transparent,#000 45%);mask-image:linear-gradient(to bottom,transparent,#000 45%)}
+
+/* Ambient light (glass look). Warm light, as if from the sun on the hero photo, and Seremban blue wash
+   over the page, plus a glow where the hero meets the page that the glass panels pick up. */
+:root{--amb-warm:rgba(255,186,84,.38);--amb-cool:rgba(60,90,159,.30);--amb-soft:rgba(255,255,255,.40);--amb-seam:rgba(255,196,110,.42)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--amb-warm:rgba(240,180,58,.13);--amb-cool:rgba(72,108,190,.30);--amb-soft:rgba(140,180,255,.07);--amb-seam:rgba(240,180,58,.20)}}
+:root[data-theme="dark"]{--amb-warm:rgba(240,180,58,.13);--amb-cool:rgba(72,108,190,.30);--amb-soft:rgba(140,180,255,.07);--amb-seam:rgba(240,180,58,.20)}
+.ambient{display:none}
+:root.glass .ambient{display:block;position:fixed;inset:-15%;z-index:-1;pointer-events:none;
+  background:
+    radial-gradient(38% 30% at 15% 22%,var(--amb-warm),transparent 70%),
+    radial-gradient(42% 34% at 90% 40%,var(--amb-cool),transparent 72%),
+    radial-gradient(36% 28% at 40% 78%,var(--amb-soft),transparent 70%),
+    radial-gradient(40% 30% at 85% 95%,var(--amb-warm),transparent 72%)}
+@media (prefers-reduced-motion:no-preference){:root.glass .ambient{animation:amb-drift 28s ease-in-out infinite alternate}}
+@keyframes amb-drift{from{transform:translate3d(-2%,-1%,0) scale(1)}to{transform:translate3d(2%,2%,0) scale(1.06)}}
+:root.glass.with-hero #app>.wrap::before{content:"";position:absolute;z-index:-1;pointer-events:none;left:50%;top:calc(-1 * var(--s48));
+  width:100vw;height:420px;transform:translateX(-50%);
+  background:radial-gradient(45% 55% at 50% 30%,var(--amb-seam),transparent 70%)}
+
+@media (prefers-reduced-transparency:reduce){:root.glass .ambient,:root.glass.with-hero #app>.wrap::before{display:none}:root.glass .hero-frost{-webkit-backdrop-filter:none;backdrop-filter:none}}
+@media (prefers-contrast:more){:root.glass .ambient,:root.glass.with-hero #app>.wrap::before{display:none}:root.glass .hero-frost{-webkit-backdrop-filter:none;backdrop-filter:none}}
+</style>
+<div class="ambient" aria-hidden="true"></div>
 <div class="rail-bg" aria-hidden="true"><svg viewBox="0 0 800 900" preserveAspectRatio="xMidYMid slice">
   <defs>
     <path id="trk-main" d="M-60 70 C 230 80 520 290 860 520"/>
@@ -484,7 +521,7 @@ function nowKL(){
   const g=k=>p.find(x=>x.type===k).value;const min=+g('hour')*60+ +g('minute');return{min,sec:min*60+ +g('second'),wd:g('weekday')};
 }
 const view=()=>location.hash==='#admin'?'admin':'rider';
-function render(){ if(view()==='admin') renderAdmin(); else renderRider(); }
+function render(){ document.documentElement.classList.toggle('with-hero',view()!=='admin'); if(view()==='admin') renderAdmin(); else renderRider(); }
 
 /* ---------------- Rider view ---------------- */
 function liveRev(svc){const id=S.live[svc];return id&&S.revMap[id]?S.revMap[id]:null;}
@@ -688,6 +725,7 @@ function renderRider(){
     }
     R.count=upcoming.length;
   }
+  document.documentElement.classList.toggle('has-trip',!!R.trip);   // the hero shrinks so the tracker is on screen
   app.innerHTML='<div class="wrap">'+
     (R.trip?'<section class="tracker" id="tracker" aria-label="Live trip tracker"><div id="tk-body" style="display:flex;flex-direction:column;gap:var(--s16)" aria-live="polite">'+trackerHtml(R.trip,nowSec)+'</div>'+manualBox(true)+'</section>':'')+
     (()=>{const boardH='<section class="board" aria-label="Choose your trip"><div><div class="eyebrow">KTM Komuter · Seremban Line · '+esc(SVC[rev.service]||'')+'</div><h1>'+(from===to?'Pick two different stations':esc(nice(from))+' → '+esc(nice(to)))+'</h1></div>'+svcBtns+
