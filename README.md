@@ -19,6 +19,8 @@ When the page runs on claude.ai it reads the live database, and editors can uplo
 
 ### Appearance
 
+Spacing follows an 8px grid (4px only as a half step inside small parts) and text uses one type scale: 12/16, 14/20, 16/24, 20/28, 24/32, 32/40 and 48/48 (size/line height). Both are CSS variables at the top of `index.html` (`--s8`, `--t-md` and so on), so new parts should use those rather than raw pixel values.
+
 The page uses a glass look over a rail-track background by default. Switch between **Glass** and **Classic** under **Appearance** in the admin view; the choice is saved in `timetable.json` (`"look"`), so it reaches everyone once the exported file is committed. Riders who turn on *Reduce transparency* or *Increase contrast* on their device always get solid panels.
 
 From 1 December to 6 January (Malaysia time) light snow falls across the page. It is decorative only: taps pass through it, screen readers skip it, and it stays still for riders who turn on *Reduce motion*. Outside those dates it does not load. To switch it off, choose **Off** under **Appearance → Falling snow** in the admin view, then export and commit `timetable.json` (`"snow"`).
