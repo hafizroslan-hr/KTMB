@@ -3,6 +3,10 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap">
+<!-- Hero (React + Tailwind, built from hero/src; see hero/package.json). The photo is preloaded so it does not wait for the script. -->
+<link rel="preload" as="image" href="hero/img/bangsar-1600.jpg" imagesrcset="hero/img/bangsar-640.webp 640w, hero/img/bangsar-1024.webp 1024w, hero/img/bangsar-1600.webp 1600w, hero/img/bangsar-2400.webp 2400w" imagesizes="100vw" fetchpriority="high">
+<link rel="stylesheet" href="hero/hero.css">
+<script src="hero/hero.js" defer></script>
 <style>
 /* Layout: one narrow column — a station-board header, a from/to picker, then a departure list like a platform board. Admin view widens to a working column with upload, log and compare.
    Spacing sits on an 8px grid (4px only as a half step inside small parts). Type uses one scale; every line height is a multiple of 4. */
@@ -35,7 +39,7 @@
   --bg:#0c161b; --surface:#13222a; --ink:#e4ecf0; --muted:#8fa1ab; --line:#24363f;
   --board:#0a2733; --board-ink:#e9f1f4; --accent:#f0b43a; --accent-ink:#2b1d00; --past:#56666f;
   --good:#5fd39a; --bad:#ff8a7d; --good-bg:#12321f; --bad-bg:#3a1a16; color-scheme:dark}
-body{background:var(--bg);color:var(--ink);font:400 var(--t-md) var(--f-body)}
+body{background:var(--bg);color:var(--ink);font:400 var(--t-md) var(--f-body);overflow-x:clip}   /* the full-bleed hero is 100vw wide, which includes the scrollbar on desktop */
 .wrap{max-width:560px;margin:0 auto;padding-left:max(var(--s16),env(safe-area-inset-left,0px));padding-right:max(var(--s16),env(safe-area-inset-right,0px));padding-block:var(--gap) var(--s48);display:flex;flex-direction:column;gap:var(--gap)}
 .wrap.wide{max-width:760px}
 .board{background:var(--board);color:var(--board-ink);border-radius:var(--r-md);padding:var(--pad);display:flex;flex-direction:column;gap:var(--s16)}
@@ -381,6 +385,7 @@ h3.sub{font:600 var(--t-sm) var(--f-body);margin:var(--s8) 0 0}
 })();
 </script>
 
+<div id="hero"></div>
 <div id="app"></div>
 
 <script>

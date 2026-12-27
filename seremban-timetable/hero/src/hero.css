@@ -1,0 +1,4 @@
+/* Tailwind's reset (preflight) is off in tailwind.config.js, so "base" only adds the variable defaults that
+   utilities like the gradient rely on; the rest of the page keeps its own styles. */
+@tailwind base;
+@tailwind utilities;

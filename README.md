@@ -17,6 +17,12 @@ When the page runs on claude.ai it reads the live database, and editors can uplo
 3. Changes are saved **in your browser only** until you click **Export timetable.json**.
 4. Replace `seremban-timetable/data/timetable.json` in the repo with the downloaded file and commit. Everyone then sees the update.
 
+### Hero
+
+The rider view opens with a full-bleed photo hero (React + Tailwind CSS), hidden on the admin page. Its source is in `seremban-timetable/hero/src/`; the built `hero.js` and `hero.css` are committed so GitHub Pages needs no build step. After editing the source, rebuild with `npm install && npm run build` inside `seremban-timetable/hero/`. Tailwind's reset is turned off, so it doesn't change the rest of the page.
+
+Photo: [KTM Komuter Class 92 @ Bangsar](https://commons.wikimedia.org/wiki/File:KTM_Komuter_Class_92_@_Bangsar_20230710_(53332466205).jpg) by Takeshi Aida, [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/), resized. The credit also shows on the hero itself.
+
 ### Appearance
 
 Spacing follows an 8px grid (4px only as a half step inside small parts) and text uses one type scale: 12/16, 14/20, 16/24, 20/28, 24/32, 32/40 and 48/48 (size/line height). Both are CSS variables at the top of `index.html` (`--s8`, `--t-md` and so on), so new parts should use those rather than raw pixel values.
